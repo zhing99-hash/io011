@@ -1,0 +1,31 @@
+PASS  manager button opens the modal at the token gate — {"w":1044,"h":768,"x":198,"y":80}
+PASS  wrong token is rejected with a readable message — 正在验证 Token…
+PASS  token unlocks the 12-project manager list — {"count":12,"countLabel":"12 个项目","tokenStateHidden":false,"sessionToken":true,"localToken":0,"selected":"oss-workbench","firstBadge":"自定义"}
+PASS  existing GitHub project is loaded for editing — {"name":"OSS Workbench","preview":{"cls":"manager-icon-preview","img":null,"text":"OW"}}
+PASS  save and delete actions stay pinned in view without scrolling — {"saveVisible":true,"deleteVisible":true,"saveBottom":803,"panelBottom":840}
+PASS  IO011 shows its custom brand icon path and resolves it in the preview — {"cls":"manager-icon-preview has-image","img":"/brand/io011-mark-180.png","text":""}
+PASS  Add button opens an empty "new project" form — {"mode":"添加新项目","idDisabled":false,"deleteHidden":true}
+PASS  client-side validation blocks an empty new project — 项目 ID 需为 2–40 位小写字母、数字、点、下划线或连字符，且以字母或数字开头。
+PASS  icon upload crops/compresses the file and fills the icon field with preview — /uploads/icons/081769fed675c4f297580f80.webp · 图标已上传，点击「保存修改」后生效。
+PASS  saving creates the project and updates the manager list/form — {"count":13,"msg":"已添加 ✓ 页面已更新。"}
+PASS  pushed project fields (icon/tags/accent/order) persist via API — {"icon":"/uploads/icons/081769fed675c4f297580f80.webp","tags":["API","Demo","可视化"]}
+PASS  closing the manager shows the new project right away as the active card — {"managerHidden":true,"count":13,"active":"demo-added","cardName":"Demo Added","cardHref":"https://example.com/demo-added","iconImg":"/uploads/icons/081769fed675c4f297580f80.webp","sats":13}
+PASS  stockpanel currently inherits the other repo link (the problem the editor fixes) — https://github.com/zhing99-hash/dsh-dafeiyu-jinrong
+PASS  editing a GitHub-synced project writes an override without renaming GitHub data — {"url":"https://github.com/zhing99-hash/dsh-dafeiyu-stockpanel","source":"github+push","featured":true}
+PASS  the edited link/tagline appear on the page card immediately — {"active":"dsh-dafeiyu-stockpanel","href":"https://github.com/zhing99-hash/dsh-dafeiyu-stockpanel","tagline":"DSH 自选股面板（已修正链接）"}
+PASS  hiding keeps the project in the manager list with an 已隐藏 badge but removes it publicly — {"itemHiddenBadge":"已隐藏","formHidden":true}
+PASS  hidden project disappears from cards and satellites — {"count":12,"has":false}
+PASS  unhiding + saving restores the project on the page — {"count":13,"has":true,"active":"demo-added"}
+PASS  first delete click arms a confirmation instead of deleting — {"armed":true,"label":"再次点击确认删除"}
+PASS  second delete click removes the standalone project and resets the form — {"count":12,"msg":"已删除 ✓","nextId":"oss-workbench"}
+PASS  deleted project is gone from the page too — {"count":12,"has":false}
+PASS  Escape closes the manager and keeps the token for this tab
+PASS  logout returns to the token gate and clears sessionStorage — {"auth":true,"bodyHidden":true,"token":null,"msg":"已退出管理模式。Token 已从当前标签页清除。"}
+PASS  mobile top bar keeps the manager button clear of the clock — {"visible":true,"overlapsClock":false,"right":294,"vw":390}
+PASS  mobile manager panel fills the viewport without horizontal overflow — {"panel":{"x":0,"y":0,"w":390,"h":844,"display":"flex"},"scrollW":390}
+PASS  mobile manager stacks the project list above the scrollable form — {"side":{"x":0,"y":67,"w":390,"h":193,"display":"flex"},"main":{"x":0,"y":259,"w":390,"h":585,"display":"block"}}
+PASS  mobile list selection updates the form and icon preview — {"id":"io011","preview":"/brand/io011-mark-180.png"}
+
+PAGE_ERRORS []
+
+SUMMARY 27/27 passed

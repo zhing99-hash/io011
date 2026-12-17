@@ -1,0 +1,28 @@
+{
+  "name": "orbital-atlas",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ORBITAL ATLAS — an interactive 3D globe with glowing city-to-city links and city detail layers.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "start": "node server.mjs",
+    "test": "node scripts/interactions.mjs",
+    "test:api": "node scripts/test-api.mjs",
+    "test:content": "node scripts/content-test.mjs",
+    "test:manager": "node scripts/manager-test.mjs",
+    "test:tracker": "node scripts/tracker-test.mjs",
+    "shots": "node scripts/capture.mjs",
+    "export:static": "node scripts/export-static.mjs",
+    "sync:github": "node scripts/sync-github.mjs --seed"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.56.1",
+    "vite": "^7.1.7"
+  }
+}

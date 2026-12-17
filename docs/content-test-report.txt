@@ -1,0 +1,24 @@
+PASS  pushed content renders below the active card on first load
+PASS  active project content matches the card (OSS Workbench) — {"active":"oss-workbench","title":"开源工作台 · 最新动态","stats":["本周新增 Star128+12%","待处理 Issue9-3","贡献者42+4"]}
+PASS  content area is inside the project panel, directly below the card stage — {"stage":{"x":65.953125,"y":230.5,"w":340.390625,"h":190,"bottom":420.5,"right":406.34375},"content":{"x":65.953125,"y":425.5,"w":340.390625,"h":232,"bottom":657.5,"right":406.34375}}
+PASS  line chart is drawn by our SVG renderer (no canvas, no chart library) — {"polyline":1,"canvas":0}
+PASS  markdown renders bold/code safely as DOM text — {"strong":"今日合并","code":"v2.4.1"}
+PASS  list block renders rows
+PASS  project panel stays on the left and content does not collide with globe or slogan — {"panel":{"x":48.953125,"y":195.5,"w":374.390625,"h":509,"bottom":704.5,"right":423.34375},"content":{"x":65.953125,"y":425.5,"w":340.390625,"h":232,"bottom":657.5,"right":406.34375},"globe":{"x":793.5518689667596,"y":392.27328588958113,"r":256.21165920018467},"hero":{"x":370,"y":765.078125,"w":700,"h":116.921875,"bottom":882,"right":1070}}
+PASS  content makes the project panel taller while keeping it vertically centred — {"x":48.953125,"y":195.5,"w":374.390625,"h":509,"bottom":704.5,"right":423.34375}
+PASS  layout has no horizontal overflow while content is open
+PASS  stock project renders stat-grid, K-line SVG and table — {"title":"A股盘面","candles":8,"up":6,"down":2,"tableRows":3,"tableText":"板块涨跌幅主力净流入算力+3.21%+18.6 亿半导体+2.48%+12.4 亿银行-0.32%-4.1 亿","scroll":[424,231],"svg":true,"badges":["上证指数3,245.67+0.86%","北向资金42.3亿+12.1 亿","涨跌家数3120 / 1890偏多"]}
+PASS  K-line uses green/red up/down candle classes
+PASS  content taller than the panel area becomes internally scrollable — [424,231]
+PASS  area chart, progress bars and list blocks render for another project
+PASS  bar chart and Markdown list render for IO011
+PASS  PUT revision 2 is detected by the content poll within 10s — {"elapsed":1321,"afterUpdate":{"title":"开源工作台 · 实时更新","stat":"本周新增 Star999+12%","imgs":0,"xss":false,"rawText":true,"strong":true,"revision":2,"etag":"\"rev-2\""}}
+PASS  pushed raw HTML stays literal text and cannot inject images/scripts — {"imgs":0,"xss":false}
+PASS  clearing pushed content hides the section again within one poll
+PASS  mobile: pushed content renders inside the scrollable top panel without overflow — {"panel":{"x":16,"y":72,"w":358,"h":388.234375,"bottom":460.234375},"content":{"x":30,"y":214.140625,"w":330,"h":415.5625,"bottom":629.703125},"globe":{"x":195,"y":600.7551866964075,"r":110.77091368977167},"hero":{"x":16,"y":743.6875,"w":358,"h":30.3125,"bottom":774},"scrollW":390,"innerW":390,"noOrbit":true,"pageH":629,"clientH":386}
+PASS  no page errors from content rendering — {"pageErrors":[],"mErrs":[]}
+
+CONSOLE_ERRORS []
+PAGE_ERRORS []
+
+SUMMARY 19/19 passed

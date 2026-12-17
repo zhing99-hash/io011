@@ -1,0 +1,17 @@
+PASS  tracker loads cross-origin and exposes Io011Tracker — {"projectId":"io011","endpoint":"http://127.0.0.1:50238/api/v1/projects/io011/visits","base":"http://127.0.0.1:50238","hasFetch":true}
+PASS  a cross-origin project pageview is recorded — {"visits":1,"uniqueVisitors":1,"todayVisits":1,"todayUnique":1,"regions":1}
+PASS  project stats include region, name, url and lastVisitAt — {"key":"CN|上海市|上海","countryCode":"CN","country":"China","region":"上海市","city":"上海","visits":1,"visitors":1}
+PASS  page-side Io011Tracker.stats() reads the same totals
+PASS  tracker persists a random visitor id in localStorage — 00313106-fc3f-424c-aa80-13128e74408e
+PASS  project tracking does not touch the showcase visit counter — {"visits":0,"uniqueVisitors":0,"todayVisits":0,"todayUnique":0,"regions":0}
+PASS  reloading counts another pageview but the same unique visitor — {"visits":2,"uniqueVisitors":1,"todayVisits":2,"todayUnique":1,"regions":1}
+PASS  manual Io011Tracker.track() adds a pageview for SPA routes — {"visits":3,"uniqueVisitors":1,"todayVisits":3,"todayUnique":1,"regions":1}
+PASS  a new browser context counts as a new unique visitor — {"visits":4,"uniqueVisitors":2,"todayVisits":4,"todayUnique":2,"regions":1}
+PASS  bot pageviews are not counted — {"visits":4,"uniqueVisitors":2,"todayVisits":4,"todayUnique":2,"regions":1}
+PASS  data-auto="off" suppresses the automatic pageview — {"visits":4,"uniqueVisitors":2,"todayVisits":4,"todayUnique":2,"regions":1}
+PASS  the same page can then track a route manually — {"visits":5,"uniqueVisitors":3,"todayVisits":5,"todayUnique":3,"regions":1}
+PASS  unknown projects cannot be tracked or queried
+
+PAGE_ERRORS []
+
+SUMMARY 13/13 passed

@@ -1,0 +1,2124 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "io011.com 项目光链 API",
+    "version": "1.0.0",
+    "description": "项目卡片推送、公开读取、可视化管理与图标上传、展示页来访计数、每个项目自己的访问统计（/tracker.js）与地区统计。人类可读文档见 /docs/INTEGRATION.md。"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "同源（本地演示默认 http://127.0.0.1:4173）"
+    }
+  ],
+  "tags": [
+    {
+      "name": "meta",
+      "description": "能力发现与接口契约"
+    },
+    {
+      "name": "projects",
+      "description": "项目展示与推送"
+    },
+    {
+      "name": "visits",
+      "description": "来访计数与地区统计"
+    },
+    {
+      "name": "manage",
+      "description": "可视化管理与图标上传"
+    },
+    {
+      "name": "stats",
+      "description": "项目站点访问统计（/tracker.js）"
+    }
+  ],
+  "paths": {
+    "/api/v1": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "能力发现",
+        "description": "返回 API 版本、能力开关、文档地址与端点索引。",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "API 元信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/meta": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "能力发现（同 /api/v1）",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "API 元信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "本 OpenAPI 文档",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.0.3 JSON"
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "健康检查",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "服务状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "apiVersion": {
+                      "type": "string"
+                    },
+                    "projects": {
+                      "type": "integer"
+                    },
+                    "time": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "公开项目列表",
+        "description": "GitHub 同步数据与推送覆盖合并后的结果，按 order、featured、stars、名称排序；隐藏项目不返回。",
+        "security": [],
+        "parameters": [
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "只返回 featured=true 的项目（1/true/yes）"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "最多返回条数"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "项目列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{1,39}$"
+          },
+          "description": "项目 id；GitHub 仓库使用仓库名的小写形式"
+        }
+      ],
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "单个公开项目",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "项目",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "新增或整体替换推送覆盖（幂等）",
+        "description": "不需要鉴权的字段/未知字段会被忽略。独立项目（非 GitHub 同步）必须提供 name 与 url；GitHub 项目未提供 url 时回退到 Homepage / 仓库地址。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已替换已有推送覆盖",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectWriteResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "首次写入推送覆盖（或创建独立项目）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectWriteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenOrigin"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/PushDisabled"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "局部更新推送覆盖",
+        "description": "项目必须已存在（GitHub 同步或已有推送覆盖）。字段传 null 表示清除该字段的覆盖，退回 GitHub 基础值/默认值。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新后的项目",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenOrigin"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/PushDisabled"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "删除项目 / 隐藏 GitHub 同步项目",
+        "description": "独立项目直接删除；GitHub 同步来源的项目会写入 hidden=true 墓碑。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "deleted",
+                    "id",
+                    "hiddenByOverride"
+                  ],
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "hiddenByOverride": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenOrigin"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/PushDisabled"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/sync": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "手动触发 GitHub 同步",
+        "description": "立即拉取 GITHUB_USER 的公开仓库并刷新运行时缓存。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "同步结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sync": {
+                      "type": "object",
+                      "properties": {
+                        "synced": {
+                          "type": "boolean"
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
+                        "syncedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "network"
+                          ]
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "description": "GitHub 同步失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/PushDisabled"
+          }
+        }
+      }
+    },
+    "/api/v1/visits": {
+      "post": {
+        "tags": [
+          "visits"
+        ],
+        "summary": "上报一次页面访问",
+        "description": "服务端根据请求 IP 或边缘地区头解析地区（失败时用 timezone 提示）。原始 IP 不落库。机器人 User-Agent 返回 202 且不计数。",
+        "security": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "已记录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "机器人/爬虫，不计数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotVisitResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/v1/visits/summary": {
+      "get": {
+        "tags": [
+          "visits"
+        ],
+        "summary": "访问统计",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "累计/今日/独立访客与地区 Top 列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitStats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manage/projects": {
+      "get": {
+        "tags": [
+          "manage"
+        ],
+        "summary": "管理列表（含隐藏项目）",
+        "description": "需要推送 Token。返回全部项目（含隐藏）、hasOverride / fromGithub 标记及同步元信息，供页面上的管理窗口使用。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "管理列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "projects",
+                    "meta"
+                  ],
+                  "properties": {
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ManageProject"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "overrideCount": {
+                          "type": "integer"
+                        },
+                        "pushEnabled": {
+                          "type": "boolean"
+                        },
+                        "github": {
+                          "type": "object",
+                          "additionalProperties": true
+                        },
+                        "generatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "缺少或错误的 Token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "服务端未配置 ATLAS_PUSH_TOKEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/uploads/icon": {
+      "post": {
+        "tags": [
+          "manage"
+        ],
+        "summary": "上传项目图标",
+        "description": "请求体为图片 base64 Data URL（PNG / JPEG / WebP，解码后 ≤ 1.5 MB，服务端校验魔数）。成功返回站内 /uploads/icons/<hash>.<ext> 链接，可写入项目的 icon 字段。页面管理窗口会在浏览器里居中裁成 512×512 的 WebP 再调用。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "data"
+                ],
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "description": "data:image/(png|jpeg|webp);base64,<图片内容>"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "上传成功（相同内容按 SHA-256 去重）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IconUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "不是受支持的图片 Data URL，或内容与类型不匹配",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "缺少或错误的 Token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "服务端未配置 ATLAS_PUSH_TOKEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/visits": {
+      "post": {
+        "tags": [
+          "stats"
+        ],
+        "summary": "记录一次项目站点访问（公开）",
+        "description": "由项目自己网页里的 /tracker.js 调用。与展示页自己的 /api/v1/visits 计数彼此独立；允许任意 Origin（CORS *）。项目不存在或已隐藏返回 404。",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "项目 ID"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "已记录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectVisitResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "爬虫 / 链接预览，未计入",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBotVisitResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "项目不存在或已隐藏",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "访问上报过于频繁",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/stats": {
+      "get": {
+        "tags": [
+          "stats"
+        ],
+        "summary": "读取单个项目的访问统计（公开）",
+        "description": "返回该项目自己网站（通过 /tracker.js 上报）的累计/今日访问、独立访客、覆盖地区、地区排行与最近访问时间；允许任意 Origin。",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "项目 ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "项目统计",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectStats"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "项目不存在或已隐藏",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stats/projects": {
+      "get": {
+        "tags": [
+          "stats"
+        ],
+        "summary": "所有公开项目的访问统计（公开）",
+        "description": "一次返回每个公开项目的累计访问、独立访客、今日访问与最近访问时间（不含地区明细），适合仪表盘。隐藏项目不出现。",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "项目统计列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectStatsList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tracker.js": {
+      "get": {
+        "tags": [
+          "stats"
+        ],
+        "summary": "项目访问统计接入脚本",
+        "description": "嵌入到项目自己网站的一行脚本：POST {endpoint}/api/v1/projects/{id}/visits 记录页面浏览，并通过 window.Io011Tracker.stats() 读取统计。支持 data-project（必填）、data-endpoint、data-auto=\"off\"、data-path；爬虫与链接预览不计入；原始 IP 不保存。",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "JavaScript（text/javascript）",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/content": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "项目 ID"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Project content"
+        ],
+        "summary": "读取项目最新推送内容（公开）",
+        "description": "页面每 5 秒轮询本项目；支持 If-None-Match，命中时 304。无内容时 content 为 null。",
+        "responses": {
+          "200": {
+            "description": "最新内容（或空）",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "内容版本标签"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectContentEnvelope"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "ETag 未变化，无响应体"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Project content"
+        ],
+        "summary": "项目主动推送内容（整体替换）",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectContent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已保存，revision 自增",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectContentEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "description": "请求体超过 64KB"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Project content"
+        ],
+        "summary": "清空项目内容",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "已清空（或原本无内容）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "服务端 ATLAS_PUSH_TOKEN，通过 Authorization: Bearer <token> 发送。"
+      }
+    },
+    "responses": {
+      "ValidationError": {
+        "description": "字段或 JSON 校验失败",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "缺少或错误的 Bearer Token",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ForbiddenOrigin": {
+        "description": "浏览器 Origin 不在 CORS_ORIGINS 白名单",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "资源不存在或项目已隐藏",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "超过频率限制，响应头带 Retry-After",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "请求体超过上限（项目写接口 32 KB，访问上报 8 KB）",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Content-Type 不是 application/json",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "PushDisabled": {
+        "description": "服务端未配置 ATLAS_PUSH_TOKEN",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "validation_error",
+                  "unauthorized",
+                  "forbidden_origin",
+                  "not_found",
+                  "method_not_allowed",
+                  "payload_too_large",
+                  "unsupported_media_type",
+                  "rate_limited",
+                  "upstream_unavailable",
+                  "push_disabled",
+                  "internal_error"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "io011-atlas-api"
+            ]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "v1"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "projects": {
+                "type": "boolean"
+              },
+              "projectPush": {
+                "type": "boolean"
+              },
+              "githubSync": {
+                "type": "boolean"
+              },
+              "visits": {
+                "type": "boolean"
+              },
+              "edgeGeoHeaders": {
+                "type": "boolean"
+              }
+            }
+          },
+          "docs": {
+            "type": "object",
+            "properties": {
+              "integration": {
+                "type": "string"
+              },
+              "openapi": {
+                "type": "string"
+              }
+            }
+          },
+          "endpoints": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "projects": {
+            "type": "object"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProjectInput": {
+        "type": "object",
+        "description": "PUT 请求体。未知字段和只读字段（stars/forks/fork/source/updatedAt）会被忽略。",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 56
+          },
+          "tagline": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "纯文本，不渲染 HTML"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 300
+          },
+          "repo": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 300
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "https 图片链接，或以 / 开头的站内资源路径（如 /brand/io011-mark-180.png）"
+          },
+          "cover": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 500
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            }
+          },
+          "accent": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": -999,
+            "maximum": 999
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "wip",
+              "archived"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 30
+          }
+        }
+      },
+      "ProjectPatch": {
+        "type": "object",
+        "description": "PATCH 请求体；任何字段传 null 表示清除该字段的覆盖。",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 56
+          },
+          "tagline": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 400
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "repo": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "cover": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "tags": {
+            "type": "array",
+            "nullable": true,
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "maxLength": 20
+            }
+          },
+          "accent": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "featured": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "order": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": -999,
+            "maximum": 999
+          },
+          "hidden": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "active",
+              "wip",
+              "archived"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 30
+          }
+        }
+      },
+      "Project": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "tagline",
+          "url",
+          "tags",
+          "accent",
+          "featured",
+          "order",
+          "hidden",
+          "status",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string",
+            "nullable": true
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true
+          },
+          "cover": {
+            "type": "string",
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "language": {
+            "type": "string",
+            "nullable": true
+          },
+          "stars": {
+            "type": "integer"
+          },
+          "forks": {
+            "type": "integer"
+          },
+          "fork": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "wip",
+              "archived"
+            ]
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "accent": {
+            "type": "string"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "github",
+              "push",
+              "github+push"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "repoUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "ProjectList": {
+        "type": "object",
+        "required": [
+          "projects",
+          "meta"
+        ],
+        "properties": {
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "returned": {
+                "type": "integer"
+              },
+              "pushEnabled": {
+                "type": "boolean"
+              },
+              "github": {
+                "type": "object",
+                "properties": {
+                  "user": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer"
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "network",
+                      "cache",
+                      "seed",
+                      "empty"
+                    ]
+                  },
+                  "syncedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  }
+                }
+              },
+              "generatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      },
+      "ProjectResponse": {
+        "type": "object",
+        "required": [
+          "project"
+        ],
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          }
+        }
+      },
+      "ProjectWriteResponse": {
+        "type": "object",
+        "required": [
+          "project"
+        ],
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/Project"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "replaced": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VisitRequest": {
+        "type": "object",
+        "properties": {
+          "visitorId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "浏览器 localStorage 中的随机 ID，用于独立访客去重"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "IANA 时区，例如 Asia/Shanghai"
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "referrer": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      },
+      "Region": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "countryCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "region": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lng": {
+            "type": "number",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ip",
+              "edge-headers",
+              "timezone",
+              "unknown"
+            ]
+          }
+        }
+      },
+      "VisitStats": {
+        "type": "object",
+        "required": [
+          "generatedAt",
+          "timezone",
+          "totals",
+          "topRegions"
+        ],
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "totals": {
+            "type": "object",
+            "required": [
+              "visits",
+              "uniqueVisitors",
+              "todayVisits",
+              "todayUnique",
+              "regions"
+            ],
+            "properties": {
+              "visits": {
+                "type": "integer",
+                "description": "累计访问次数（PV）"
+              },
+              "uniqueVisitors": {
+                "type": "integer",
+                "description": "累计独立访客（按加盐哈希去重）"
+              },
+              "todayVisits": {
+                "type": "integer",
+                "description": "今日访问（Asia/Shanghai 自然日）"
+              },
+              "todayUnique": {
+                "type": "integer",
+                "description": "今日独立访客"
+              },
+              "regions": {
+                "type": "integer",
+                "description": "出现过的地区（国家+一级地区+城市）数量"
+              }
+            }
+          },
+          "topRegions": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "countryCode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "country": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "region": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "city": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "visits": {
+                  "type": "integer"
+                },
+                "visitors": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "VisitResponse": {
+        "type": "object",
+        "required": [
+          "recorded",
+          "visit",
+          "stats"
+        ],
+        "properties": {
+          "recorded": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "visit": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "region": {
+                "$ref": "#/components/schemas/Region"
+              }
+            }
+          },
+          "stats": {
+            "$ref": "#/components/schemas/VisitStats"
+          }
+        }
+      },
+      "BotVisitResponse": {
+        "type": "object",
+        "required": [
+          "recorded",
+          "reason",
+          "stats"
+        ],
+        "properties": {
+          "recorded": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "bot"
+            ]
+          },
+          "stats": {
+            "$ref": "#/components/schemas/VisitStats"
+          }
+        }
+      },
+      "ManageProject": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Project"
+          },
+          {
+            "type": "object",
+            "required": [
+              "hasOverride",
+              "fromGithub"
+            ],
+            "properties": {
+              "hasOverride": {
+                "type": "boolean",
+                "description": "data/projects.json 中是否有该项目的覆盖记录"
+              },
+              "fromGithub": {
+                "type": "boolean",
+                "description": "是否来自 zhing99-hash 的 GitHub 自动同步"
+              }
+            }
+          }
+        ]
+      },
+      "IconUploadResponse": {
+        "type": "object",
+        "required": [
+          "url",
+          "bytes",
+          "contentType"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "站内图标路径，例如 /uploads/icons/<24位hash>.webp"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ]
+          }
+        }
+      },
+      "ProjectStats": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VisitStats"
+          },
+          {
+            "type": "object",
+            "required": [
+              "projectId",
+              "name",
+              "url",
+              "lastVisitAt"
+            ],
+            "properties": {
+              "projectId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "lastVisitAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true,
+                "description": "该项目最近一次被访问的时间（UTC），无访问时为 null"
+              },
+              "topCountries": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CountryCount"
+                },
+                "description": "按国家/地区汇总的访客数（用于城市→项目光线）"
+              }
+            }
+          }
+        ]
+      },
+      "ProjectVisitResponse": {
+        "type": "object",
+        "required": [
+          "recorded",
+          "projectId",
+          "visit",
+          "stats"
+        ],
+        "properties": {
+          "recorded": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "visit": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "region": {
+                "$ref": "#/components/schemas/Region"
+              }
+            }
+          },
+          "stats": {
+            "$ref": "#/components/schemas/ProjectStats"
+          }
+        }
+      },
+      "ProjectBotVisitResponse": {
+        "type": "object",
+        "required": [
+          "recorded",
+          "reason",
+          "projectId",
+          "stats"
+        ],
+        "properties": {
+          "recorded": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "bot"
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/ProjectStats"
+          }
+        }
+      },
+      "ProjectStatsList": {
+        "type": "object",
+        "required": [
+          "generatedAt",
+          "timezone",
+          "projects"
+        ],
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "projectId",
+                "name",
+                "url",
+                "totals",
+                "lastVisitAt",
+                "topCountries"
+              ],
+              "properties": {
+                "projectId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "totals": {
+                  "type": "object",
+                  "properties": {
+                    "visits": {
+                      "type": "integer"
+                    },
+                    "uniqueVisitors": {
+                      "type": "integer"
+                    },
+                    "todayVisits": {
+                      "type": "integer"
+                    },
+                    "todayUnique": {
+                      "type": "integer"
+                    },
+                    "regions": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "lastVisitAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "topCountries": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CountryCount"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "CountryCount": {
+        "type": "object",
+        "required": [
+          "countryCode",
+          "visits",
+          "visitors"
+        ],
+        "properties": {
+          "countryCode": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 国家/地区代码（按 IP 归类）"
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "visits": {
+            "type": "integer"
+          },
+          "visitors": {
+            "type": "integer"
+          }
+        }
+      },
+      "ProjectContentBlock": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stat-grid",
+              "chart",
+              "markdown",
+              "list",
+              "table",
+              "progress",
+              "image"
+            ],
+            "description": "声明式内容块类型；不支持 raw HTML / embed"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string"
+          },
+          "span": {
+            "type": "string",
+            "enum": [
+              "full",
+              "half"
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "description": "具体字段随 kind 变化：stat-grid.items / chart.series / markdown.text / list.items / table.columns+rows / progress.items / image.src。完整示例见 docs/CONTENT_PUSH_PLAN.md。"
+      },
+      "ProjectContent": {
+        "type": "object",
+        "required": [
+          "blocks"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "enum": [
+              1
+            ],
+            "default": 1
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "blocks": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ProjectContentBlock"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectContentEnvelope": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "content",
+          "revision",
+          "updatedAt",
+          "etag"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "content": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectContent"
+              }
+            ],
+            "nullable": true
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "etag": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  }
+}

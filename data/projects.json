@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-17T03:13:17.496Z",
+  "projects": [
+    {
+      "id": "ashares-pk",
+      "name": "Ashares PK",
+      "tagline": "中国 A 股交易 PK 展示",
+      "tags": [
+        "Python",
+        "A股",
+        "交易"
+      ],
+      "accent": "#ff9a7a",
+      "order": 10
+    },
+    {
+      "id": "awesome-dsh-plugin",
+      "name": "Awesome DSH Plugin",
+      "tagline": "DeepSeek Harness 插件精选列表",
+      "tags": [
+        "DSH",
+        "Awesome List",
+        "Plugins"
+      ],
+      "accent": "#b49cff",
+      "order": 3
+    },
+    {
+      "id": "dsh-dafeiyu-jinrong",
+      "name": "大肥鱼 · 金融伙伴",
+      "tagline": "DSH 桌面伙伴：气泡、动作包与行情情绪",
+      "tags": [
+        "DSH",
+        "桌面伙伴",
+        "行情"
+      ],
+      "accent": "#ffb86b",
+      "order": 4,
+      "description": "DeepSeek Harness 桌面大肥鱼伙伴：可编辑气泡、动作包、行情情绪、只读 dsh-meme 斗图。",
+      "url": "https://github.com/zhing99-hash/dsh-dafeiyu-jinrong",
+      "repo": "https://github.com/zhing99-hash/dsh-dafeiyu-jinrong",
+      "status": "active",
+      "language": "JavaScript",
+      "featured": true,
+      "hidden": false,
+      "updatedAt": "2026-12-17T03:13:01.632Z"
+    },
+    {
+      "id": "dsh-dafeiyu-stockpanel",
+      "name": "大肥鱼 · 行情侧栏",
+      "tagline": "DSH Web UI 自选股行情、估值与趋势面板",
+      "tags": [
+        "DSH",
+        "看盘",
+        "Web UI"
+      ],
+      "accent": "#ffd166",
+      "order": 5
+    },
+    {
+      "id": "epic",
+      "name": "EPIC · 历史人物图谱",
+      "tagline": "中国历史人物关系与时空图谱",
+      "tags": [
+        "Python",
+        "历史",
+        "知识图谱"
+      ],
+      "accent": "#ff9a7a",
+      "order": 6,
+      "description": "中国历史人物图谱",
+      "url": "https://github.com/zhing99-hash/epic",
+      "repo": "https://github.com/zhing99-hash/epic",
+      "status": "active",
+      "language": "Python",
+      "featured": true,
+      "hidden": false,
+      "updatedAt": "2026-12-17T03:13:17.496Z"
+    },
+    {
+      "id": "fengliu-investment",
+      "name": "冯柳投资体系",
+      "tagline": "弱者体系与逆向投资 skill 知识库",
+      "tags": [
+        "投资",
+        "Skill",
+        "冯柳"
+      ],
+      "accent": "#ff8fb3",
+      "order": 7
+    },
+    {
+      "id": "gamedev-resources",
+      "name": "GameDev Resources",
+      "tagline": "游戏开发资源精选清单",
+      "tags": [
+        "Awesome List",
+        "GameDev"
+      ],
+      "accent": "#ffb86b",
+      "order": 12
+    },
+    {
+      "id": "io011",
+      "name": "IO011 · 第三结点",
+      "tagline": "企业 AI 连接平台",
+      "description": "面向企业自行部署的多助手连接基础：统一接口、身份、权限与数据接入，支持 OAuth/MCP 查询、客户端安装与网页连接管理。",
+      "url": "https://io011.com",
+      "repo": "https://github.com/zhing99-hash/io011",
+      "icon": "/brand/io011-mark-180.png",
+      "tags": [
+        "AI Gateway",
+        "MCP",
+        "OAuth"
+      ],
+      "accent": "#4f8cff",
+      "featured": true,
+      "order": 2
+    },
+    {
+      "id": "jr-skills",
+      "name": "JR Skills",
+      "tagline": "从投资经典与分享文档整理出的 skills",
+      "tags": [
+        "投资",
+        "Skill",
+        "读书"
+      ],
+      "accent": "#b49cff",
+      "order": 8
+    },
+    {
+      "id": "oss-workbench",
+      "name": "OSS Workbench",
+      "tagline": "开源工作台 · 在 AI 助手里管理 GitHub 项目",
+      "url": "https://github.com/zhing99-hash/oss-workbench",
+      "tags": [
+        "TypeScript",
+        "MCP",
+        "GitHub"
+      ],
+      "accent": "#7ef7e4",
+      "featured": false,
+      "order": 1,
+      "description": "github 的AI助手管理器",
+      "repo": "https://github.com/zhing99-hash/oss-workbench",
+      "status": "active",
+      "language": "TypeScript",
+      "hidden": true,
+      "updatedAt": "2026-12-17T03:12:33.995Z"
+    },
+    {
+      "id": "probak",
+      "name": "Probak · 上下文迁移",
+      "tagline": "Codex / WorkBuddy / DSH 上下文与文档备份",
+      "tags": [
+        "JavaScript",
+        "AI 助手",
+        "备份"
+      ],
+      "accent": "#8bd17c",
+      "order": 11
+    },
+    {
+      "id": "sttp",
+      "name": "STTP · 公式图谱",
+      "tagline": "理工科公式图谱：物理、化学、数学",
+      "tags": [
+        "Python",
+        "公式",
+        "教育"
+      ],
+      "accent": "#63d8ff",
+      "order": 9,
+      "description": "理工类（物理、化学、数学）公式图谱。",
+      "url": "https://github.com/zhing99-hash/STTP",
+      "repo": "https://github.com/zhing99-hash/STTP",
+      "status": "active",
+      "language": "Python",
+      "featured": true,
+      "hidden": false,
+      "updatedAt": "2026-12-17T03:13:09.251Z"
+    }
+  ]
+}

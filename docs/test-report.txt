@@ -1,0 +1,89 @@
+PASS  page title + brand switched to io011.com / 第三结点
+PASS  12 projects loaded from API (cards, dots, satellites)
+PASS  carousel starts on OSS Workbench with satellite orbit enabled
+PASS  visitor HUD online after POST /visits — 你的光束来自 上海 · CN（按浏览器时区估算） · total=1
+PASS  slogan module sits lower, clear of the globe and clear of the side controls — heroY=765 globeBottom=665 heroGap=18 stateRight=175 heroX=370 controlsX=1228
+PASS  slogan title is a single strong line at the bottom — {"text":"把世界，连成一束光。","h":50.53125,"y":765.078125,"whiteSpace":"nowrap","fontSize":46.8}
+PASS  B1 slogan eyebrow and B2 project heading are removed — {"eyebrow":0,"showcaseHead":0,"index":"01/12"}
+PASS  project card panel is back on the left, vertically centred, with the enlarged active card — {"panel":{"x":48.953125,"y":314,"w":374.390625,"h":272,"bottom":586,"display":"flex"},"card":{"x":65.953125,"y":349,"w":340.390625,"h":162.4375,"bottom":511.4375},"globeLeft":525.6034664303654}
+PASS  visitor HUD stays on the right and clear of the globe — globeRight=1058 visitorX=1153
+PASS  active satellite and card match, with the orbit focus in the lower half — {"activeSat":{"dx":-7.751280564171793,"dy":304.00672092450486,"x":783.9631180118047,"y":702.8753854139713,"classProject":"oss-workbench"},"globe":{"x":791.7143985759765,"y":398.8686644894665,"r":266.1109321456111}}
+PASS  city→project rays are thin and carry multiple visitor countries — {"count":16,"width":1.4,"display":"block","hubs":["shanghai","paris","newyork","london","singapore","sydney","moscow","tokyo"],"projects":["oss-workbench","io011","awesome-dsh-plugin","dsh-dafeiyu-jinrong","epic","jr-skills","sttp","probak"],"pulses":32}
+PASS  satellite water bubbles reflect project pageviews, capped at 1000 — {"io011":{"water":"25.0%","full":false,"empty":false,"views":"浏览 250"},"oss":{"water":"70.0%","full":false,"empty":false,"views":"浏览 700"},"awesome":{"water":"100.0%","full":true,"empty":false,"views":"浏览 1,000 · 满"},"epic":{"water":"100.0%","full":true,"empty":false,"views":"浏览 1,200 · 满"},"sttp":{"water":"48.0%","full":false,"empty":false,"views":"浏览 480"},"probak":{"water":"9.0%","full":false,"empty":false,"views":"浏览 90"},"game":{"water":"0.0%","full":false,"empty":true,"views":"暂无浏览"}}
+PASS  satellite tooltips carry the project view counts — {"epic":"浏览 1,200 · 满","io":"浏览 250"}
+PASS  no horizontal overflow at 1440×900
+PASS  incoming visitor beam spawned at the region
+PASS  visit chip follows the beam and names the region
+PASS  auto rotation advances yaw — Δ=0.0165
+PASS  found free canvas point inside globe — {"x":931,"y":494}
+PASS  hover pauses the globe immediately — {"hoverGlobe":true,"state":"paused","cursor":"grab"}
+PASS  yaw fully frozen while hovered
+PASS  leaving the globe resumes auto rotation
+PASS  dragging state + cursor class active
+PASS  drag rotates yaw & pitch — Δyaw=0.50 Δpitch=0.17
+PASS  release over globe keeps it stopped (no inertia)
+PASS  no drift after release while still hovered
+PASS  wheel up zooms in — 5.13 → 4.39
+PASS  pause button pauses & updates UI
+PASS  reset restores auto + zoom + no layer
+PASS  next arrow advances carousel (OSS Workbench → IO011) — {"index":1,"project":"io011","current":"02","activeCard":"io011","prevCard":"oss-workbench","nextCard":"awesome-dsh-plugin","activeSat":"io011"}
+PASS  ArrowRight on carousel advances to Awesome DSH Plugin
+PASS  prev arrow goes back to IO011
+PASS  dot jump selects 6th project (EPIC)
+PASS  one orbit slot advances the designated project and the card after ~7s — {"c4":{"index":1,"project":"io011","current":"02","activeCard":"io011","prevCard":"oss-workbench","nextCard":"awesome-dsh-plugin","activeSat":"io011"},"after":{"index":1,"project":"io011","current":"02","activeCard":"io011","activeSat":"io011","slot":1,"pause":1,"angle":0.5235987755982988,"pos":{"x":788.195312500002,"y":725.0000251707098},"circleX":788.195312500002,"circleY":411.4999999999929,"ry":313.5000251707169}}
+PASS  the designated satellite arrives at the bottom centre below the globe — {"index":1,"project":"io011","current":"02","activeCard":"io011","activeSat":"io011","slot":1,"pause":1,"angle":0.5235987755982988,"pos":{"x":788.195312500002,"y":725.0000251707098},"circleX":788.195312500002,"circleY":411.4999999999929,"ry":313.5000251707169}
+PASS  the orbit holds the bottom-centre project for one second before moving on — {"after":{"index":1,"project":"io011","current":"02","activeCard":"io011","activeSat":"io011","slot":1,"pause":1,"angle":0.5235987755982988,"pos":{"x":788.195312500002,"y":725.0000251707098},"circleX":788.195312500002,"circleY":411.4999999999929,"ry":313.5000251707169},"held":{"index":1,"project":"io011","slot":1,"pause":0.6,"angle":0.5235987755982988,"pos":{"x":788.195312500002,"y":725.0000251707098}}}
+PASS  the focused satellite is enlarged while it pauses — {"active":44.8800048828125,"normal":34}
+PASS  a project satellite can be hovered — epic
+PASS  satellite hover pauses the globe and shows its label — {"state":"project","title":"已锁定项目 · EPIC · 历史人物图谱","projectHover":true,"cardHover":true,"activeNow":"epic"}
+PASS  hovering a satellite switches the project card to that project — {"hoveredId":"epic","activeNow":"epic","cardHover":true}
+PASS  satellite tooltip fades in
+PASS  rotation stays frozen while a satellite is hovered
+PASS  leaving the satellite resumes rotation and restores the designated card — {"state":"running","projectHover":false,"hoveredId":null,"activeIndex":1,"designated":1,"activeProject":"io011","cardProject":"io011"}
+PASS  clicking Beijing opens LAYER 02 and centres the city — city=(652,408) centre=(647,448)
+PASS  layer panel shows Beijing and fits 1440×900 — [648,648]
+PASS  project panel, slogan, satellites and visitor HUD yield to the city layer — {"panel":"0","hero":"0","orbit":"0","visitor":"0"}
+PASS  Escape closes the layer and restores the project orbit — {"active":null,"open":false,"state":"running","orbitOpacity":"1","satPointer":"auto","hasLayer":false}
+PASS  active card is a direct target=_blank link, not blocked by the app — {"cardPrevented":false,"satPrevented":false,"cardHref":"https://github.com/zhing99-hash/oss-workbench","cardTarget":"_blank","cardRel":"noopener noreferrer","satHref":"https://io011.com/","satTarget":"_blank","satRel":"noopener noreferrer"}
+PASS  satellite is a direct target=_blank link, not blocked by the app — {"cardPrevented":false,"satPrevented":false,"cardHref":"https://github.com/zhing99-hash/oss-workbench","cardTarget":"_blank","cardRel":"noopener noreferrer","satHref":"https://io011.com/","satTarget":"_blank","satRel":"noopener noreferrer"}
+PASS  push API creates a project (201)
+PASS  pushed project appears first on reload with pushed fields — {"count":13,"active":"test-card","name":"Test Card · 演示项目","tagline":"通过推送接口写入的临时项目","href":"https://example.com/test-card","hasIconImage":false,"cardCount":13}
+PASS  PATCH hidden hides the pushed project
+PASS  hidden project no longer reaches the page — {"count":12,"hasTest":false}
+PASS  DELETE removes the standalone test project
+PASS  API down → static project snapshot fallback still shows 12 projects — {"projects":12,"source":"static","cards":12,"orbit":true,"visitsOffline":true,"panelVisibility":"hidden","miniHidden":true,"total":"0","showcaseVisible":true}
+PASS  visitor HUD hides gracefully when visits API is unreachable
+PASS  static fallback produces no page errors — []
+PASS  mobile: 12 projects, orbit satellites off, visitor mini visible
+PASS  mobile: hero compact, project panel sits above the globe — panelBottom=286 globeTop=324
+PASS  mobile: slogan is docked bottom-center below the globe, above the bottom bar — {"hero":{"x":16,"y":744,"w":358,"h":30,"bottom":774},"globeBottom":708,"barTop":786}
+PASS  mobile: no horizontal overflow
+PASS  mobile: horizontal swipe on cards advances the carousel — oss-workbench → io011
+PASS  mobile: city sheet opens with Beijing and fits 390×844 — {"x":10,"y":311,"w":370,"h":523}
+PASS  mobile: focused city stays above the sheet — cityY=266 sheetTop=311
+PASS  mobile: bottom bar, project panel and slogan hide behind the sheet
+PASS  mobile: close button dismisses the sheet
+PASS  small phone: layout fits (project panel above globe, globe above bottom bar) — {"rail":{"x":16,"y":70,"w":343,"h":212,"bottom":282},"globe":{"x":188,"y":427,"r":112},"bottomTop":609,"hero":{"x":16,"y":570,"w":343,"h":29,"bottom":599},"scrollW":375,"innerW":375,"mini":true}
+PASS  small phone: slogan fits between the globe and the bottom bar — {"hero":{"x":16,"y":570,"w":343,"h":29,"bottom":599},"globeBottom":539,"barTop":609}
+PASS  small phone: focused city remains visible above the sheet — {"open":true,"top":217,"w":355,"cityY":176}
+PASS  tablet: stacked project panel with stats, wide card and mini visitor bar — {"rail":{"x":28,"y":82,"w":520,"h":247,"bottom":329},"stage":{"x":45,"y":113,"w":486,"h":136,"bottom":249},"activeCard":{"x":45,"y":113,"w":486,"h":136,"bottom":249},"globe":{"x":384,"y":607,"r":200},"noOrbit":true,"mini":true,"statsDisplay":"flex","hero":{"x":104,"y":884,"w":560,"h":66,"bottom":950},"bottomTop":966,"scrollW":768,"innerW":768}
+PASS  tablet: project panel and globe do not overlap — panelBottom=329 globeTop=407
+PASS  tablet: slogan with stats sits bottom-center between the globe and controls — {"hero":{"x":104,"y":884,"w":560,"h":66,"bottom":950},"globeBottom":807,"barTop":966}
+PASS  tablet: sheet is centred (560px) and leaves the focused city visible — {"open":true,"x":104,"w":560,"top":379,"cityY":310}
+PASS  1920×1080: project panel is centred on the left, clear of the globe — {"project":{"x":58,"y":404,"w":380,"h":272,"bottom":676,"display":"flex"},"globeLeft":671,"orbit":true}
+PASS  1920×1080: visitor HUD stays on the right side when it is shown — {"globeRight":1391,"visitorX":1624,"panelShown":true}
+PASS  1920×1080: slogan sits low, below the globe, clear of the side controls — {"heroTop":942,"heroGap":18,"globeBottom":860,"stateRight":184,"heroX":610,"controlsX":1699}
+PASS  1280×720: project panel is centred on the left, clear of the globe — {"project":{"x":44,"y":204,"w":358,"h":312,"bottom":516,"display":"flex"},"globeLeft":617,"orbit":true}
+PASS  1280×720: visitor HUD stays on the right side when it is shown — {"globeRight":1065,"visitorX":0,"panelShown":false}
+PASS  1280×720: slogan sits low, below the globe, clear of the side controls — {"heroTop":662,"heroGap":18,"globeBottom":584,"stateRight":170,"heroX":310,"controlsX":1073}
+PASS  1366×768: project panel is centred on the left, clear of the globe — {"project":{"x":46,"y":248,"w":355,"h":272,"bottom":520,"display":"flex"},"globeLeft":519,"orbit":true}
+PASS  1366×768: visitor HUD stays on the right side when it is shown — {"globeRight":981,"visitorX":1098,"panelShown":true}
+PASS  1366×768: slogan sits low, below the globe, clear of the side controls — {"heroTop":676,"heroGap":18,"globeBottom":598,"stateRight":172,"heroX":353,"controlsX":1157}
+PASS  1024×768: project panel is centred on the left, clear of the globe — {"project":{"x":35,"y":220,"w":310,"h":329,"bottom":549,"display":"flex"},"globeLeft":448,"orbit":true}
+PASS  1024×768: visitor HUD stays on the right side when it is shown — {"globeRight":920,"visitorX":0,"panelShown":false}
+PASS  1024×768: slogan sits low, below the globe, clear of the side controls — {"heroTop":687,"heroGap":18,"globeBottom":608,"stateRight":161,"heroX":225,"controlsX":826}
+
+CONSOLE_ERRORS ["Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED"]
+PAGE_ERRORS []
+
+SUMMARY 84/84 passed

@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "syncedAt": "2026-12-16T05:41:18.320Z",
+  "user": "zhing99-hash",
+  "repos": [
+    {
+      "name": "jr-skills",
+      "fullName": "zhing99-hash/jr-skills",
+      "description": "从知名投资书和投资分享文档中 整理出的 skill。",
+      "htmlUrl": "https://github.com/zhing99-hash/jr-skills",
+      "homepage": "",
+      "language": "",
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "pushedAt": "2026-12-10T02:19:50Z",
+      "topics": []
+    },
+    {
+      "name": "epic",
+      "fullName": "zhing99-hash/epic",
+      "description": "中国历史人物图谱",
+      "htmlUrl": "https://github.com/zhing99-hash/epic",
+      "homepage": "",
+      "language": "Python",
+      "stars": 1,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "pushedAt": "2026-12-09T02:33:06Z",
+      "topics": [
+        "ai",
+        "aicart",
+        "ecommerce",
+        "open-source"
+      ]
+    },
+    {
+      "name": "probak",
+      "fullName": "zhing99-hash/probak",
+      "description": "codex/workbuddy/DSH 3个AI助手项目上下文与文档信息备份迁移。",
+      "htmlUrl": "https://github.com/zhing99-hash/probak",
+      "homepage": "",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "pushedAt": "2026-12-08T09:41:00Z",
+      "topics": [
+        "ai",
+        "aicart",
+        "ecommerce",
+        "open-source"
+      ]
+    },
+    {
+      "name": "Ashares-pk",
+      "fullName": "zhing99-hash/Ashares-pk",
+      "description": "中国A股金融市场交易PK展示。",
+      "htmlUrl": "https://github.com/zhing99-hash/Ashares-pk",
+      "homepage": "",
+      "language": "Python",
+      "stars": 1,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "pushedAt": "2026-12-03T00:58:32Z",
+      "topics": [
+        "ai",
+        "aicart",
+        "ecommerce",
+        "open-source"
+      ]
+    },
+    {
+      "name": "dsh-dafeiyu-jinrong",
+      "fullName": "zhing99-hash/dsh-dafeiyu-jinrong",
+      "description": "DeepSeek Harness 桌面大肥鱼伙伴：可编辑气泡、动作包、行情情绪、只读 dsh-meme 斗图。",
+      "htmlUrl": "https://github.com/zhing99-hash/dsh-dafeiyu-jinrong",
+      "homepage": "https://github.com/zhing99-hash/dsh-dafeiyu-jinrong",
+      "language": "JavaScript",
+      "stars": 1,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "pushedAt": "2026-12-01T06:23:36Z",
+      "topics": [
+        "deepseek-harness",
+        "desktop-pet",
+        "dsh-plugin"
+      ]
+    },
+    {
+      "name": "fengliu-investment",
+      "fullName": "zhing99-hash/fengliu-investment",
+      "description": "冯柳弱者思维投资 skills",
+      "htmlUrl": "https://github.com/zhing99-hash/fengliu-investment",
+      "homepage": "",
+      "language": "",
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "pushedAt": "2026-12-01T02:43:51Z",
+      "topics": [
+        "ai",
+        "aicart",
+        "ecommerce",
+        "open-source"
+      ]
+    },
+    {
+      "name": "awesome-dsh-plugin",
+      "fullName": "zhing99-hash/awesome-dsh-plugin",
+      "description": "A curated list of plugins for DeepSeek Harness (dsh) · DeepSeek Harness 插件精选列表",
+      "htmlUrl": "https://github.com/zhing99-hash/awesome-dsh-plugin",
+      "homepage": "https://awesome-dsh-plugin.com",
+      "language": "",
+      "stars": 0,
+      "forks": 0,
+      "fork": true,
+      "archived": false,
+      "pushedAt": "2026-11-23T06:25:52Z",
+      "topics": []
+    },
+    {
+      "name": "oss-workbench",
+      "fullName": "zhing99-hash/oss-workbench",
+      "description": "github 的AI助手管理器",
+      "htmlUrl": "https://github.com/zhing99-hash/oss-workbench",
+      "homepage": "",
+      "language": "TypeScript",
+      "stars": 1,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "pushedAt": "2026-11-23T06:09:26Z",
+      "topics": [
+        "dsh-plugin"
+      ]
+    },
+    {
+      "name": "io011",
+      "fullName": "zhing99-hash/io011",
+      "description": "第三结点",
+      "htmlUrl": "https://github.com/zhing99-hash/io011",
+      "homepage": "",
+      "language": "JavaScript",
+      "stars": 1,
+      "forks": 1,
+      "fork": false,
+      "archived": false,
+      "pushedAt": "2026-11-20T01:22:23Z",
+      "topics": [
+        "ai",
+        "aicart",
+        "ecommerce",
+        "open-source"
+      ]
+    },
+    {
+      "name": "dsh-dafeiyu-stockpanel",
+      "fullName": "zhing99-hash/dsh-dafeiyu-stockpanel",
+      "description": "DSH Web UI side panel for the dsh-dafeiyu-jinrong watchlist: quote, five-year valuation percentile, financials, highlights, risks and trend chart.",
+      "htmlUrl": "https://github.com/zhing99-hash/dsh-dafeiyu-stockpanel",
+      "homepage": "https://github.com/zhing99-hash/dsh-dafeiyu-jinrong",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "pushedAt": "2026-11-04T08:19:33Z",
+      "topics": []
+    },
+    {
+      "name": "STTP",
+      "fullName": "zhing99-hash/STTP",
+      "description": "理工类（物理、化学、数学）公式图谱。",
+      "htmlUrl": "https://github.com/zhing99-hash/STTP",
+      "homepage": "",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "pushedAt": "2026-10-31T00:24:51Z",
+      "topics": []
+    },
+    {
+      "name": "GameDev-Resources",
+      "fullName": "zhing99-hash/GameDev-Resources",
+      "description": " :video_game: :game_die: A wonderful list of Game Development resources.",
+      "htmlUrl": "https://github.com/zhing99-hash/GameDev-Resources",
+      "homepage": "",
+      "language": "",
+      "stars": 0,
+      "forks": 0,
+      "fork": true,
+      "archived": false,
+      "pushedAt": "2026-04-10T19:20:30Z",
+      "topics": []
+    }
+  ]
+}
