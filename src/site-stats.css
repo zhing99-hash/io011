@@ -1,0 +1,134 @@
+.stats-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  margin: -5px auto -5px -5px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mint);
+  font-size: 12px;
+  letter-spacing: .06em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.stats-entry:hover, #site-stats button:hover { background: #7ef7e415; color: white; }
+.stats-entry .ico { width: 15px; height: 15px; }
+.stats-entry .ico:last-child { width: 11px; }
+#project-views {
+  margin-right: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 11px var(--mono);
+  color: var(--paper-soft);
+}
+
+#site-stats {
+  width: min(840px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  color: var(--paper);
+  background: radial-gradient(ellipse at 8% 0, #133039 0, transparent 51%), #091321;
+  box-shadow: 0 30px 100px #0009;
+  scrollbar-width: thin;
+  scrollbar-color: #7ef7e455 transparent;
+  overscroll-behavior: contain;
+  user-select: text;
+}
+
+#site-stats::backdrop {
+  background: #010712b8;
+  backdrop-filter: blur(7px);
+}
+
+.stats-shell { padding: clamp(16px, 3vw, 30px); }
+.stats-head, .stats-foot, .stats-overview:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stats-head h2 { margin: 0; font-size: 21px; letter-spacing: .05em; font-weight: 500; }
+.stats-head button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #ffffff06;
+  cursor: pointer;
+}
+.stats-head svg { width: 20px; height: 20px; }
+.stats-overview:not([hidden]) {
+  justify-content: flex-start;
+  margin: 22px 0;
+  gap: clamp(18px, 7vw, 64px);
+  color: var(--paper-soft);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.stats-overview b {
+  display: block;
+  margin-top: 4px;
+  color: var(--paper);
+  font: 500 28px var(--mono);
+}
+#stats-today { color: var(--mint); }
+#stats-message { color: var(--paper-soft); font-size: 13px; line-height: 1.7; }
+.is-stale #stats-message { color: var(--amber); }
+
+#site-stats table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#site-stats th { text-align: left; font-weight: 500; overflow-wrap: anywhere; }
+#site-stats td, #site-stats thead th:not(:first-child) { text-align: right; }
+#site-stats thead th {
+  padding: 8px 0;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--paper-soft);
+}
+#site-stats tbody tr { border-top: 1px solid var(--line); }
+#site-stats tbody th { width: 29%; padding: 14px 8px 14px 0; }
+#site-stats small { display: block; margin-top: 4px; font: 11px var(--mono); color: var(--muted); }
+#site-stats td { padding: 6px 0 6px 10px; font: 13px var(--mono); }
+#site-stats td:nth-child(2) { color: var(--mint); }
+#site-stats td:last-child { font-size: 11px; color: var(--paper-soft); }
+.stats-foot {
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+@media (max-width: 740px) {
+  .stats-head h2 { font-size: 18px; }
+  .stats-overview:not([hidden]) { margin: 14px 0; }
+  .stats-overview b { font-size: 22px; }
+  #site-stats thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  #site-stats table:not([hidden]), #site-stats tbody { display: block; }
+  #site-stats tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 5px;
+    padding: 16px 0;
+  }
+  #site-stats tbody th, #site-stats td:last-child { grid-column: 1 / -1; width: auto; }
+  #site-stats tbody th, #site-stats td { text-align: left; padding: 0; overflow-wrap: anywhere; }
+  #site-stats td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    color: var(--muted);
+    font: 11px var(--sans-cn);
+  }
+  #site-stats td:last-child::before { display: inline; margin-right: 8px; }
+}

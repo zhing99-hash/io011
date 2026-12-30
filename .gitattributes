@@ -1,0 +1,3 @@
+# The portal and all three subsites pin the exact tracker.js bytes (SRI).
+public/tracker.js text eol=lf
+dist/tracker.js text eol=lf

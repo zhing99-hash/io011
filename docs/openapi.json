@@ -695,7 +695,7 @@
           "stats"
         ],
         "summary": "记录一次项目站点访问（公开）",
-        "description": "由项目自己网页里的 /tracker.js 调用。与展示页自己的 /api/v1/visits 计数彼此独立；允许任意 Origin（CORS *）。项目不存在或已隐藏返回 404。",
+        "description": "子站单独计数。sttp、epic、ashares-pk 仅接受对应的 https://sttp.io011.com、https://epic.io011.com、https://agu.io011.com，按站点固定路径并丢弃来源页。其他项目的通用上报仅适用于独立部署。项目不存在或已隐藏返回 404。",
         "security": [],
         "parameters": [
           {
@@ -738,6 +738,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenOrigin"
           },
           "404": {
             "description": "项目不存在或已隐藏",
@@ -1015,7 +1018,7 @@
         }
       },
       "ForbiddenOrigin": {
-        "description": "浏览器 Origin 不在 CORS_ORIGINS 白名单",
+        "description": "来源不符合该接口的跨域或项目绑定规则",
         "content": {
           "application/json": {
             "schema": {
@@ -1951,6 +1954,12 @@
               "properties": {
                 "projectId": {
                   "type": "string"
+                },
+                "siteOrigin": {
+                  "type": "string",
+                  "format": "uri",
+                  "nullable": true,
+                  "description": "登记的子站来源。未登记为 null，有值也不代表发布网关已开启上报。"
                 },
                 "name": {
                   "type": "string"

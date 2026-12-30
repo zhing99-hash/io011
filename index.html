@@ -138,6 +138,12 @@
     <!-- project panel (right rail, vertically centered; follows the satellites) -->
     <aside class="project-panel" id="project-panel" aria-label="项目卡片">
       <div class="project-panel-head">
+        <button class="stats-entry" id="btn-stats" type="button" aria-haspopup="dialog" aria-controls="site-stats">
+          <svg class="ico" aria-hidden="true"><use href="#i-signal"></use></svg>
+          站点统计
+          <svg class="ico" aria-hidden="true"><use href="#i-next"></use></svg>
+        </button>
+        <span id="project-views"></span>
         <span class="project-panel-index" aria-hidden="true"><b id="project-current">00</b><i>/</i><span id="project-total">00</span></span>
       </div>
       <section class="project-showcase" id="project-showcase" aria-label="项目轨道">
@@ -172,6 +178,32 @@
         <span class="vm-origin" id="vm-origin"></span>
       </div>
     </aside>
+
+    <dialog id="site-stats" aria-labelledby="stats-title">
+      <div class="stats-shell">
+        <div class="stats-head">
+          <h2 id="stats-title">站点访问统计</h2>
+          <button type="button" aria-label="关闭站点统计" autofocus>
+            <svg aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="stats-overview" hidden>
+          <span>今日浏览 <b id="stats-today"></b></span>
+          <span>累计浏览 <b id="stats-total"></b></span>
+        </div>
+        <p id="stats-message" role="status">正在读取统计…</p>
+        <table hidden aria-label="各子站浏览量与独立访客">
+          <thead>
+            <tr><th scope="col">站点</th><th scope="col">今日浏览</th><th scope="col">今日访客</th><th scope="col">累计浏览</th><th scope="col">累计访客</th><th scope="col">最近访问</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="stats-foot">
+          <span>北京时间 · 访客按站去重，浏览量不含总站</span>
+          <span id="stats-time"></span>
+        </div>
+      </div>
+    </dialog>
 
     <!-- bottom-center editorial module: slogan + stats -->
     <section class="hero hero-dock" id="hero-dock" aria-labelledby="hero-title">

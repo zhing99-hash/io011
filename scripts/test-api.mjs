@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { createAtlasServer } from '../server/app.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
+const seed = JSON.parse(fs.readFileSync(path.join(root, 'data', 'projects.json'), 'utf8')).projects;
+const publicIds = seed.filter((p) => !p.hidden).map((p) => p.id).sort();
 const TOKEN = 'test-token-123';
 const results = [];
 let failed = 0;
@@ -81,9 +83,9 @@ async function req(base, method, pathname, { token, body, rawBody, headers = {} 
   const anonManage = await req(url, 'GET', '/api/v1/manage/projects');
   check('GET /api/v1/manage/projects without token → 401', anonManage.status === 401 && anonManage.json.error.code === 'unauthorized');
   const manage = await req(url, 'GET', '/api/v1/manage/projects', { token: TOKEN });
-  check('management list includes all projects + override/base flags', manage.status === 200 && manage.json.projects.length === 12
+  check('management list includes all projects + override/base flags', manage.status === 200 && manage.json.projects.length === seed.length
     && manage.json.projects.every((p) => typeof p.hasOverride === 'boolean' && typeof p.fromGithub === 'boolean' && typeof p.hidden === 'boolean')
-    && manage.json.projects.some((p) => p.hidden === true) === false);
+    && seed.every((p) => manage.json.projects.find((item) => item.id === p.id)?.hidden === !!p.hidden));
 
   const fixturePng = fs.readFileSync(path.join(root, 'scripts', 'fixtures', 'test-icon.png'));
   const pngDataUrl = `data:image/png;base64,${fixturePng.toString('base64')}`;
@@ -110,9 +112,11 @@ async function req(base, method, pathname, { token, body, rawBody, headers = {} 
   check('upload path traversal is rejected', traversal.status === 404);
 
   const list = await req(url, 'GET', '/api/v1/projects');
-  check('seeded project list has 12 GitHub repos', list.status === 200 && list.json.projects.length === 12 && list.json.meta.total === 12, `count=${list.json?.projects?.length}`);
-  check('curated order puts oss-workbench first, io011 second', list.json.projects[0].id === 'oss-workbench' && list.json.projects[1].id === 'io011', list.json.projects.slice(0, 3).map((p) => p.id).join(', '));
-  check('io011 override merged with GitHub base', list.json.projects[1].source === 'github+push' && list.json.projects[1].icon === '/brand/io011-mark-180.png' && list.json.projects[1].url === 'https://io011.com' && list.json.projects[1].repo.includes('github.com/zhing99-hash/io011'));
+  check('public list matches visible seed entries', list.status === 200 && list.json.meta.total === publicIds.length
+    && list.json.projects.map((p) => p.id).sort().join() === publicIds.join());
+  check('public order respects curated priority', list.json.projects[0].id === seed.filter((p) => !p.hidden).sort((a, b) => a.order - b.order)[0].id);
+  const io = list.json.projects.find((p) => p.id === 'io011');
+  check('io011 override merged with GitHub base', io?.source === 'github+push' && io.icon === '/brand/io011-mark-180.png' && io.url === 'https://io011.com' && io.repo.includes('github.com/zhing99-hash/io011'));
   const allHaveFields = list.json.projects.every((p) => p.id && p.name && typeof p.tagline === 'string' && p.url.startsWith('https://') && Array.isArray(p.tags) && /^#[0-9a-f]{6}$/.test(p.accent));
   check('every project has id/name/tagline/https url/tags/accent', allHaveFields);
   check('fork repos are flagged', list.json.projects.some((p) => p.fork === true));
@@ -142,7 +146,7 @@ async function req(base, method, pathname, { token, body, rawBody, headers = {} 
   });
   check('PUT creates a standalone project (201)', created.status === 201 && created.json.created === true && created.json.project.source === 'push' && created.json.project.name === 'Demo Project');
   const afterCreate = await req(url, 'GET', '/api/v1/projects');
-  check('new project appears first and count is 13', afterCreate.json.projects.length === 13 && afterCreate.json.projects[0].id === 'demo');
+  check('new project appears first and count increases', afterCreate.json.projects.length === publicIds.length + 1 && afterCreate.json.projects[0].id === 'demo');
   check('description kept as plain text (no HTML transform)', afterCreate.json.projects[0].description === 'Hello <b>world</b>');
 
   const replaced = await req(url, 'PUT', '/api/v1/projects/demo', { token: TOKEN, body: { name: 'Demo Two', url: 'https://example.com/two' } });
@@ -151,7 +155,7 @@ async function req(base, method, pathname, { token, body, rawBody, headers = {} 
   const patched = await req(url, 'PATCH', '/api/v1/projects/demo', { token: TOKEN, body: { hidden: true, icon: '/brand/io011-mark-96.png' } });
   check('PATCH hidden + icon', patched.status === 200 && patched.json.project.hidden === true && patched.json.project.icon === '/brand/io011-mark-96.png');
   const afterHide = await req(url, 'GET', '/api/v1/projects');
-  check('hidden project is omitted from public list', afterHide.json.projects.length === 12 && !afterHide.json.projects.some((p) => p.id === 'demo'));
+  check('hidden project is omitted from public list', afterHide.json.projects.length === publicIds.length && !afterHide.json.projects.some((p) => p.id === 'demo'));
   const hiddenSingle = await req(url, 'GET', '/api/v1/projects/demo');
   check('hidden project single → 404', hiddenSingle.status === 404);
 
@@ -352,7 +356,8 @@ async function req(base, method, pathname, { token, body, rawBody, headers = {} 
 
   const bulk = await req(url, 'GET', '/api/v1/stats/projects');
   const bulkIo = Array.isArray(bulk.json?.projects) ? bulk.json.projects.find((p) => p.projectId === 'io011') : null;
-  check('GET /stats/projects lists every public project with its own totals', bulk.status === 200 && bulk.json.projects.length === 11
+  check('GET /stats/projects lists every public project with its own totals', bulk.status === 200
+    && bulk.json.projects.map((p) => p.projectId).sort().join() === publicIds.filter((id) => id !== 'epic').join()
     && bulk.json.projects.every((p) => p.totals && typeof p.totals.visits === 'number') && bulkIo?.totals?.visits === 3
     && !bulk.json.projects.some((p) => p.projectId === 'epic'));
 

@@ -35,6 +35,14 @@ const MIME = {
 };
 const BOT_RE = /(bot\b|crawler|spider|slurp|bingpreview|facebookexternalhit|yandex|baiduspider|semrush|ahrefs)/i;
 const PUBLIC_TRACK_RE = /^\/api\/v1\/projects\/[^/]+\/(?:visits|stats)$/;
+// The portal's three web origins are independent of editable project URLs
+// (which may point to GitHub). Only the gateway decides when intake goes live.
+const VISIT_SITES = new Map([
+  ['sttp', { origin: 'https://sttp.io011.com', path: '/demo/' }],
+  ['epic', { origin: 'https://epic.io011.com', path: '/' }],
+  ['ashares-pk', { origin: 'https://agu.io011.com', path: '/' }],
+]);
+const SITE_ORIGINS = new Set([...VISIT_SITES.values()].map((site) => site.origin));
 const ICON_MAX_BYTES = Math.floor(1.5 * 1024 * 1024);
 const ICON_TYPES = {
   png: { ext: 'png', mime: 'image/png' },
@@ -118,6 +126,30 @@ function apiErrorHeaders(req, config, write) {
     return { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
   }
   return { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...(cors || {}) };
+}
+
+function projectVisitTarget(req, pathname, registry) {
+  if (req.method !== 'POST' && req.method !== 'OPTIONS') return null;
+  const match = /^\/api\/v1\/projects\/([^/]+)\/visits$/.exec(pathname);
+  if (!match) return null;
+  let rawId;
+  try { rawId = decodeURIComponent(match[1]); } catch {
+    throw new HttpError(400, 'validation_error', '项目 ID 编码有误。');
+  }
+  const id = normalizeProjectId(rawId);
+  if (!registry.get(id)) throw new HttpError(404, 'not_found', '项目不存在或已隐藏。');
+  const site = VISIT_SITES.get(id);
+  const origin = req.headers.origin;
+  // Preserve the generic standalone tracker outside the three reserved pairs.
+  if (!site && !SITE_ORIGINS.has(origin)) return { id };
+  if (!site || origin !== site.origin || req.url !== `/api/v1/projects/${id}/visits`) {
+    throw new HttpError(403, 'forbidden_origin', '上报来源与项目不匹配。');
+  }
+  if (req.method === 'OPTIONS' && (req.headers['access-control-request-method'] !== 'POST'
+    || req.headers['access-control-request-headers']?.trim().toLowerCase() !== 'content-type')) {
+    throw new HttpError(403, 'forbidden_origin', '仅支持 JSON 格式的 POST 上报。');
+  }
+  return { id, site };
 }
 
 export function createAtlasServer(options = {}) {
@@ -210,14 +242,17 @@ export function createAtlasServer(options = {}) {
     const method = req.method || 'GET';
     const isWrite = method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS';
     const publicTracking = PUBLIC_TRACK_RE.test(pathname);
+    const projectVisitMatch = projectVisitTarget(req, pathname, registry);
+    const origin = projectVisitMatch?.site?.origin;
+    const siteHeaders = origin && { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' };
 
     // CORS preflight
     if (method === 'OPTIONS') {
-      const cors = corsHeaders(req, config, { write: !publicTracking });
+      const cors = siteHeaders || corsHeaders(req, config, { write: !publicTracking });
       const headers = cors || {};
       if (publicTracking) {
         headers['Access-Control-Allow-Headers'] = 'Content-Type';
-        headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
+        headers['Access-Control-Allow-Methods'] = siteHeaders ? 'POST, OPTIONS' : 'GET, POST, OPTIONS';
       }
       res.writeHead(204, {
         ...headers,
@@ -228,7 +263,7 @@ export function createAtlasServer(options = {}) {
       return;
     }
 
-    const baseHeaders = corsHeaders(req, config, { write: isWrite && !publicTracking });
+    const baseHeaders = siteHeaders || corsHeaders(req, config, { write: isWrite && !publicTracking });
     if (baseHeaders === null) {
       throw new HttpError(403, 'forbidden_origin', '该 Origin 不在 CORS_ORIGINS 白名单中。');
     }
@@ -290,11 +325,8 @@ export function createAtlasServer(options = {}) {
     }
 
     // --- per-project visitor stats (embedded /tracker.js, public) -----------
-    const projectVisitMatch = /^\/api\/v1\/projects\/([^/]+)\/visits$/.exec(pathname);
     if (projectVisitMatch && method === 'POST') {
-      const id = normalizeProjectId(decodeURIComponent(projectVisitMatch[1]));
-      const project = registry.get(id);
-      if (!project) throw new HttpError(404, 'not_found', `项目 ${id} 不存在。`);
+      const { id, site } = projectVisitMatch;
       const body = await readJsonBody(req, 8 * 1024);
       const ip = getClientIp(req, config.trustProxy);
       const ipKey = hmacHex(store.salt || randomToken(8), `ip:${ip}`);
@@ -316,7 +348,8 @@ export function createAtlasServer(options = {}) {
       const referrer = typeof body.referrer === 'string' ? body.referrer.slice(0, 300) : '';
       const region = await geo.resolve({ headers: req.headers, ip, timezone, locale: body.locale });
       const visit = store.recordProjectVisit({
-        projectId: id, visitorId, ip, userAgent: ua, region, timezone, pathName, referrer,
+        projectId: id, visitorId, ip, userAgent: ua, region, timezone,
+        pathName: site ? site.path : pathName, referrer: site ? '' : referrer,
       });
       sendJson(res, 201, { recorded: true, projectId: id, visit, stats: store.projectSummary(id) }, baseHeaders);
       return;
@@ -384,6 +417,7 @@ export function createAtlasServer(options = {}) {
           projectId: project.id,
           name: project.name,
           url: project.url,
+          siteOrigin: VISIT_SITES.get(project.id)?.origin ?? null,
           totals: summary.totals,
           topCountries: summary.topCountries,
           lastVisitAt: summary.lastVisitAt,
@@ -494,6 +528,10 @@ export function createAtlasServer(options = {}) {
     const isWrite = req.method !== 'GET' && req.method !== 'HEAD';
     const pathname = (url?.pathname || '').replace(/\/+$/, '');
     const headers = apiErrorHeaders(req, config, isWrite && !PUBLIC_TRACK_RE.test(pathname));
+    if (isWrite && PUBLIC_TRACK_RE.test(pathname) && pathname.endsWith('/visits')) {
+      if (err.code === 'forbidden_origin') delete headers['Access-Control-Allow-Origin'];
+      else if (SITE_ORIGINS.has(req.headers.origin)) headers['Access-Control-Allow-Origin'] = req.headers.origin;
+    }
     if (err instanceof HttpError) {
       if (err.wwwAuthenticate) headers['WWW-Authenticate'] = 'Bearer realm="atlas-push"';
       if (err.retryAfter) headers['Retry-After'] = String(err.retryAfter);
@@ -545,6 +583,8 @@ export function createAtlasServer(options = {}) {
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
     };
+    // Anonymous cross-origin script loading with subresource integrity.
+    if (pathname === '/tracker.js') headers['Access-Control-Allow-Origin'] = '*';
     if (ext === '.html') {
       headers['Cache-Control'] = 'no-cache';
       headers['Content-Security-Policy'] = [

@@ -435,18 +435,20 @@ curl -fsS "$ATLAS_URL/api/v1/visits/summary"
 
 ### 3.5 项目自己的访问统计（把统计代码加到各个项目）
 
-展示页的 `/api/v1/visits` 统计的是**城市光链页面本身**的来访，不会自动知道每个项目自己网站的访问量。如果希望「每个项目拿到自己的用户浏览统计」，把下面的一行脚本加到该项目网站的每个页面即可：
+**io011 正式三站** 按 [统计接入及发布交接](SITE_STATS.md) 配置。STTP、epic、Ashares-pk 只接受各自正式来源，固定公开路径并清空来源页。正式站使用匿名跨域脚本、完整性校验与手动单次上报。不要把下面的本机自动上报示例直接放到正式站。
+
+**独立部署示例**　展示页的 `/api/v1/visits` 单独记录展示页访问。以下用普通项目 ID 演示通用跟踪接口。
 
 ```html
 <script defer src="http://127.0.0.1:4173/tracker.js" data-project="io011"></script>
 ```
 
-把 `data-project` 换成项目的 `id`（就是 `GET /api/v1/projects` 里的 `id`，例如 `io011`、`oss-workbench`、`awesome-dsh-plugin`、`dsh-dafeiyu-jinrong`、`epic`、`fengliu-investment`、`jr-skills`、`sttp`、`ashares-pk`、`probak`、`gamedev-resources`）。线上部署时把脚本地址换成公网站点（如 `https://io011.com/tracker.js`）。脚本会：
+使用 `GET /api/v1/projects` 返回的公开项目 ID，避开三个绑定正式来源的项目。脚本默认执行以下操作。
 
 1. 自动向 `POST {endpoint}/api/v1/projects/{id}/visits` 上报一次页面浏览（`visitorId` 存在项目站点的 `localStorage` 中，时区/语言/path/referrer 一并上报）；**不需要 Token**。
 2. 暴露 `window.Io011Tracker`，提供 `track({ path, referrer })`（SPA 路由切换时手动再报）和 `stats()`（读取该项目统计）。
 
-可选属性：`data-endpoint`（统计 API 地址，默认取 `tracker.js` 自身的来源）、`data-auto="off"`（关闭自动上报，完全由 `Io011Tracker.track()` 控制）、`data-path`（固定上报的 path）。当脚本来自另一个域名时，跟踪接口允许任意 Origin（CORS `*`），无需配置 `CORS_ORIGINS`；项目站点若是公网 HTTPS，统计接口也必须是公网 HTTPS（浏览器会拦截 HTTPS → `http://127.0.0.1` 的混合内容 / 私有网络访问）。
+可选属性包括 `data-endpoint`（默认取脚本来源）、`data-auto="off"`（仅手动上报）和 `data-path`（固定路径）。独立 Node 服务对未绑定的普通项目保留通用上报模式。三站的专用上报不使用管理配置 `CORS_ORIGINS`。正式 proim 网关应仅开放登记的三组来源与路径。
 
 **读取统计**（项目页面直接调用 `Io011Tracker.stats()`，或任何服务端/脚本 GET 接口）：
 
@@ -478,7 +480,8 @@ curl -fsS "http://127.0.0.1:4173/api/v1/projects/io011/stats"
 
 - 统计口径：`visits` = 页面浏览次数（每次页面加载 / 每次手动 `track()` 各记一次）；`uniqueVisitors` = 项目内按 `visitorId` 加盐 HMAC 去重；`today*` 按 Asia/Shanghai 自然日；`regions` 为出现过的国家 + 一级地区 + 城市数量；`lastVisitAt` 为最近一次访问时间。`topRegions` 最多 5 条。
 - 每个项目的统计彼此独立，也与展示页 `/api/v1/visits` 的计数**彼此独立**（不会互相累加）。隐藏项目或未知项目返回 `404`。
-- 全部公开项目一次读取：`GET /api/v1/stats/projects` → `{ generatedAt, timezone, projects: [{ projectId, name, url, totals, topCountries, lastVisitAt }] }`；`topCountries` 是按 IP 国家/地区汇总的访客数（最多 5 条，`{ countryCode, country, visits, visitors }`）。
+- `GET /api/v1/stats/projects` 返回 `{ generatedAt, timezone, projects: [{ projectId, name, url, siteOrigin, totals, topCountries, lastVisitAt }] }`。未登记的项目 `siteOrigin` 为 `null`。地区信息可能来自时区估计，缺失时仍正常计数。
+- 首页「站点统计」与卫星共用这次查询。页面可见时约每 10 秒更新，重新切回时立即查询。面板展示已登记的公开子站和已有记录的其他公开子项目，排除总站。更新失败时显示上次结果和提示。
 - 展示页会定时（加载时 + 每 10 秒）读取 `/api/v1/stats/projects`，把每个项目的 `totals.visits` 变成对应卫星底部水泡的水位：`min(visits / 1000, 1)`；达到或超过 1000 即满格发光，悬停卫星的标签显示「浏览 N」。浏览量越大水位越高，多出的访问不会超过 100%。
 - **城市 → 项目光线**：展示页用每个项目 `topCountries` 的 IP 国家/地区（不需要精确到城市）映射到 15 个城市枢纽之一（例如 CN→上海、US→纽约、JP→东京、DE/FR→巴黎、GB→伦敦、IN→孟买、RU→莫斯科、EG→开罗、BR→圣保罗、SG→新加坡、AU→悉尼；未覆盖国家回退上海），从该城市节点向项目的卫星画一条**细光线**，线上的光点从城市流向卫星；当前激活项目的路线更亮。没有国家信息的访问只计入水泡，不产生光线。
 - 爬虫 / 链接预览的 User-Agent 返回 `202 { recorded:false, reason:"bot" }` 且不计入；上报频率与展示页共享每 IP 每小时的 `VISIT_RATE_LIMIT_PER_HOUR` 限流。

@@ -2,6 +2,8 @@
 // All remote text is rendered with textContent (never innerHTML) to keep pushed
 // project metadata inert.
 
+import { SiteStats, parseStats } from './site-stats.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ACCENT_RE = /^#[0-9a-fA-F]{6}$/;
 const ID_RE = /^[a-z0-9][a-z0-9._-]{1,39}$/;
@@ -155,9 +157,16 @@ export class ProjectsUI {
     this._drag = null;
     this._suppressClickUntil = 0;
     this.visitStats = new Map();
+    this.siteStats = new SiteStats();
+    this.statsRequest = 0;
 
     this.bindEvents();
-    this._statsTimer = window.setInterval(() => this.loadVisitStats(), PROJECT_STATS_POLL_MS);
+    this._statsTimer = window.setInterval(() => {
+      if (!document.hidden) this.loadVisitStats();
+    }, PROJECT_STATS_POLL_MS);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) this.loadVisitStats();
+    });
   }
 
   bindEvents() {
@@ -276,6 +285,10 @@ export class ProjectsUI {
     if (source === 'static' && list.length === 0 && !payload) source = 'none';
     this.projects = list;
     this.source = source;
+    // Never carry a hidden/deleted project's old counters across a catalog refresh.
+    this.visitStats.clear();
+    this.statsGeneratedAt = null;
+    this.statsFailed = false;
     this.render();
     this.loadVisitStats();
     return { count: list.length, source };
@@ -286,27 +299,29 @@ export class ProjectsUI {
    * project's own site) and use them to fill the satellites' water bubbles.
    */
   async loadVisitStats() {
+    const request = ++this.statsRequest;
     try {
       const res = await fetch('/api/v1/stats/projects', {
         headers: { Accept: 'application/json' },
+        cache: 'no-store',
         signal: AbortSignal.timeout(4500),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      const next = new Map();
-      if (Array.isArray(data?.projects)) {
-        for (const item of data.projects) {
-          if (item && typeof item.projectId === 'string') next.set(item.projectId, item);
-        }
-      }
-      this.visitStats = next;
-      this.applyVisitStats();
+      if (request !== this.statsRequest) return;
+      this.visitStats = parseStats(data);
+      this.statsGeneratedAt = data.generatedAt;
+      this.statsFailed = false;
     } catch {
-      // Keep the previous values (or the empty state) when the stats API is down.
+      if (request !== this.statsRequest) return;
+      this.statsFailed = true;
     }
+    this.applyVisitStats();
   }
 
   applyVisitStats() {
+    this.siteStats.update(this.visitStats, this.statsGeneratedAt, this.statsFailed);
+    this.siteStats.select(this.visitStats.get(this.activeProject?.id));
     const names = new Map(this.projects.map((p) => [p.id, p.name]));
     for (const [id, sat] of this.satellites) {
       const totals = this.visitStats.get(id)?.totals || {};
@@ -318,9 +333,13 @@ export class ProjectsUI {
       sat.dataset.visits = String(visits);
       const views = sat.querySelector('.sat-views');
       if (views) {
-        views.textContent = visits > 0
-          ? `浏览 ${visits.toLocaleString('zh-CN')}${ratio >= 1 ? ' · 满' : ''}`
-          : '暂无浏览';
+        if (!this.visitStats.has(id)) {
+          views.textContent = this.statsFailed ? '统计暂不可用' : '暂无统计';
+        } else {
+          views.textContent = visits > 0
+            ? `浏览 ${visits.toLocaleString('zh-CN')}${ratio >= 1 ? ' · 满' : ''}`
+            : '暂无浏览';
+        }
       }
       const name = names.get(id);
       if (name) sat.setAttribute('aria-label', `打开项目：${name}${visits > 0 ? `（浏览 ${visits} 次）` : ''}`);
@@ -519,6 +538,7 @@ export class ProjectsUI {
     this.currentEl.textContent = pad2(count ? this.activeIndex + 1 : 0);
     this.totalEl.textContent = pad2(count);
     const activeId = this.activeProject?.id;
+    this.siteStats.select(this.visitStats.get(activeId));
     for (const [id, sat] of this.satellites) {
       sat.classList.toggle('is-active', id === activeId);
     }

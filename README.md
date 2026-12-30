@@ -11,6 +11,12 @@
 
 ![桌面端首页](docs/assets/desktop-home.webp)
 
+## 发布流程
+
+io011 每次调整后先构建并运行相关测试。开发端将源码、更新后的 `dist/` 和文档一起提交到 GitHub，合并至 [main](https://github.com/zhing99-hash/io011/tree/main) 后核对远端提交号。
+
+proim 从 GitHub 读取该提交进行部署，发布记录保留完整提交号。所有发布文件取自同一版本。运行库、令牌和上传图标由部署环境维护。三站统计的配置与验收见 [发布交接说明](docs/SITE_STATS.md)。
+
 ## 页面里有什么
 
 ### 1. 城市光链地球仪（原有交互保留）
@@ -53,13 +59,15 @@
 
 ### 4. 每个项目自己的访问统计（/tracker.js）
 
-展示页的 `POST /api/v1/visits` 只统计「城市光链」页面本身的来访；每个项目自己网站的用户浏览统计用独立的一套接口与一行接入脚本：
+点击首页项目卡片上方的 **站点统计**，查看各子站今日与累计浏览量、独立访客、最近访问时间。该面板只读，按北京时间统计，访客只在单站内去重。正式四站发布请先读 [io011 统计交接说明](docs/SITE_STATS.md)。
+
+以下为独立部署的本地演示。展示页的 `POST /api/v1/visits` 单独计数。
 
 ```html
 <script defer src="http://127.0.0.1:4173/tracker.js" data-project="io011"></script>
 ```
 
-- 把 `data-project` 换成项目的 `id`（`io011`、`oss-workbench`、`awesome-dsh-plugin`、`dsh-dafeiyu-jinrong`、`dsh-dafeiyu-stockpanel`、`epic`、`fengliu-investment`、`jr-skills`、`sttp`、`ashares-pk`、`probak`、`gamedev-resources`）。线上把脚本地址换成公网的 `https://io011.com/tracker.js`。
+- 本地演示选择公开的普通项目 ID。正式三站固定来源，使用经过完整性校验的脚本，关闭自动上报，仅在允许统计后上报一次公开页面访问。
 - 脚本加载后自动上报一次页面浏览（`POST /api/v1/projects/{id}/visits`，不需要 Token），并在 `localStorage` 里保留随机 `visitorId` 用于独立访客去重；可选属性：`data-endpoint`（API 地址）、`data-auto="off"`（关闭自动上报，SPA 手动调用 `Io011Tracker.track({ path })`）、`data-path`。
 - 项目页面可随时读取自己的统计：
 
@@ -68,7 +76,7 @@ const stats = await window.Io011Tracker.stats();      // 或 fetch(`${base}/api/
 console.log(stats.totals); // { visits, uniqueVisitors, todayVisits, todayUnique, regions }
 ```
 
-- 接口：`POST /api/v1/projects/{id}/visits`、`GET /api/v1/projects/{id}/stats`、全部公开项目 `GET /api/v1/stats/projects`；跟踪接口对任意 Origin 开放（CORS `*`），无需 `CORS_ORIGINS`。
+- 上报用 `POST /api/v1/projects/{id}/visits`，单站查询用 `GET /api/v1/projects/{id}/stats`，汇总用 `GET /api/v1/stats/projects`。正式三站的来源绑定独立于管理配置 `CORS_ORIGINS`。
 - 每个项目的统计彼此独立，也与展示页 `/api/v1/visits` 彼此独立；隐藏/未知项目返回 `404`；爬虫不计入；不保存原始 IP；与展示页共用 `data/atlas.sqlite`（`project_visits` 表）与每 IP 限流。
 - **统计 → 卫星水泡 & 城市光线**：展示页加载时与每 10 秒调用 `GET /api/v1/stats/projects`，按 `min(visits / 1000, 1)` 填充每颗卫星底部的水泡；达到 1000 即满格（再多也保持 100%），悬停标签显示该项目累计浏览量。0 次浏览显示空水泡。同一响应里的 `topCountries`（按 IP 国家/地区汇总）驱动城市 → 项目细光线。
 - 接入示例、展示浏览数的完整 HTML 片段、隐私口径与 `data-auto` 说明见 [docs/INTEGRATION.md](docs/INTEGRATION.md) 的 3.5 节。
@@ -90,7 +98,7 @@ console.log(stats.totals); // { visits, uniqueVisitors, todayVisits, todayUnique
 | `POST` | `/api/v1/uploads/icon` | 上传项目图标（需 Token；PNG/JPEG/WebP，返回 `/uploads/icons/...`） |
 | `POST` | `/api/v1/visits` | 上报一次访问并返回地区 + 统计 |
 | `GET` | `/api/v1/visits/summary` | 读取访问统计 |
-| `POST` | `/api/v1/projects/{id}/visits` | 项目站点上报一次页面浏览（`/tracker.js` 调用，公开，CORS `*`） |
+| `POST` | `/api/v1/projects/{id}/visits` | 子站上报一次页面浏览，正式三站按来源与项目 ID 校验 |
 | `GET` | `/api/v1/projects/{id}/stats` | 读取单个项目的浏览统计（累计/今日/独立/地区/最近访问） |
 | `GET` | `/api/v1/stats/projects` | 读取全部公开项目的浏览统计 |
 | `GET` | `/tracker.js` | 项目访问统计接入脚本（一行 `<script>` 嵌入任意项目网站） |
@@ -196,6 +204,7 @@ pnpm test             # Playwright 浏览器回归（自带临时服务与数据
 pnpm test:content     # 项目内容推送浏览器回归（SVG 图表 / K 线 / 轮询更新 / XSS / 移动端）
 pnpm test:manager     # 管理窗口回归（新增/编辑/上传图标/隐藏/恢复/删除/移动端，27 项）
 pnpm test:tracker     # /tracker.js 跨域接入回归（页面浏览/独立访客/SPA track()/stats()/降噪，13 项）
+pnpm test:sites       # 三站来源、脚本完整性、统计去重及手机和桌面展示
 pnpm shots            # 重新生成 shots/ 截图（每个视口用全新临时服务）
 ```
 
@@ -299,7 +308,7 @@ pnpm shots            # 重新生成 shots/ 截图（每个视口用全新临时
 - 项目 Stars / Fork / 语言来自 GitHub 公共 API 快照；推送覆盖按字段合并；`order` 越小越靠前。
 - IP 归属地查询依赖 `ipwho.is`（免费、无需 key，可能限流/不精确；内网/本机时查询服务器出口 IP，失败回退时区估算）。如部署在 Cloudflare/Vercel 等带边缘地区头的平台，可设 `TRUST_GEO_HEADERS=1`、`TRUST_PROXY=1` 走请求头。
 - 访问数据不会自动过期清理；要重置统计或清空所有已推送的项目内容，停服后删除 `data/atlas.sqlite`（及 `-wal`/`-shm`）即可，会同时清掉展示页来访、各项目站点统计（`project_visits` 表）与项目内容（`project_content` 表）。限流计数在内存中，重启后清零。
-- 项目站点统计由 `/tracker.js` 上报到 `POST /api/v1/projects/{id}/visits`，存于同一个 `atlas.sqlite` 的 `project_visits` 表，与展示页 `/api/v1/visits` 的计数互相独立；统计接口允许任意 Origin（CORS `*`）。若项目网站是公网 HTTPS，请把脚本地址 `src` 与 `data-endpoint` 都指向公网 HTTPS API（浏览器会拦截 HTTPS 页面访问 `http://127.0.0.1` 的混合内容 / 私有网络请求）。
+- 项目统计存于 `atlas.sqlite` 的 `project_visits` 表，独立于展示页计数。公开的 `/tracker.js` 脚本允许匿名跨域加载。上报时按 [站点来源表](docs/SITE_STATS.md) 校验正式三站。
 - 管理窗口上传的图标保存在 `data/uploads/icons/`（不自动清理）；要移除某张图标，停服后删除对应文件即可，`data/projects.json` 中的 `/uploads/icons/...` 若找不到会回退为自动徽标。
 - 完整功能需要 Node 服务（静态页面 + API）；**纯静态托管（如 GitHub Pages）只展示项目快照与地球交互，推送/计数/光束自动降级**。如需公网在线能力，请把 `server.mjs` 部署到可访问的 Node 主机，或按 [docs/INTEGRATION.md](docs/INTEGRATION.md) 的部署说明移植到 Serverless。
 - `io011.com` 当前仍是一个占位页面；项目卡片中 `io011` 的跳转地址已指向 `https://io011.com`，站点上线后无需改代码。若要暂时跳到仓库，把 `data/projects.json` 中 `io011` 的 `url` 改为 GitHub 地址并 `pnpm export:static` 即可。

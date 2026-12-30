@@ -14,6 +14,7 @@
     "test:content": "node scripts/content-test.mjs",
     "test:manager": "node scripts/manager-test.mjs",
     "test:tracker": "node scripts/tracker-test.mjs",
+    "test:sites": "node scripts/site-stats-test.mjs",
     "shots": "node scripts/capture.mjs",
     "export:static": "node scripts/export-static.mjs",
     "sync:github": "node scripts/sync-github.mjs --seed"
